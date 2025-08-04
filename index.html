@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIBG Digital System - Project Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .controls {
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: #374151;
+            color: white;
+            padding: 15px 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e5e7eb;
+            vertical-align: top;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .task-no {
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        .phase-header {
+            background: #dbeafe !important;
+            font-weight: bold;
+            color: #1e40af;
+        }
+
+        .milestone {
+            background: #fef3c7 !important;
+            font-weight: bold;
+            color: #92400e;
+        }
+
+        .progress-input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .status-select {
+            padding: 5px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .amount {
+            font-weight: bold;
+            color: #059669;
+        }
+
+        .milestone-progress {
+            font-weight: bold;
+            color: #2563eb;
+            padding: 4px 8px;
+            background: #dbeafe;
+            border-radius: 4px;
+        }
+
+        .milestone-status {
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .summary {
+            padding: 20px;
+            background: #f8fafc;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-card {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .summary-card h3 {
+            color: #374151;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .summary-card .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 5px;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>PIBG Digital System - Project Tracker</h1>
+            <p><strong>Client:</strong> HH PixelMind Sdn Bhd | <strong>Vendor:</strong> INMA Tech Sdn Bhd</p>
+            <p>Timeline: 21 Jul 2025 - 31 Oct 2025 (19 Weeks)</p>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="calculateSummary()">Update Summary</button>
+            <button class="btn btn-success" onclick="exportToCSV()">Export to Excel</button>
+        </div>
+
+        <table id="projectTable">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">No</th>
+                    <th style="width: 35%;">Task / Milestone</th>
+                    <th style="width: 8%;">Week</th>
+                    <th style="width: 12%;">Start Date</th>
+                    <th style="width: 12%;">End Date</th>
+                    <th style="width: 8%;">Progress %</th>
+                    <th style="width: 10%;">Status</th>
+                    <th style="width: 10%;">Amount (RM)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- PHASE 1: PLANNING & URS -->
+                <tr class="phase-header">
+                    <td colspan="8"><strong>PHASE 1: PLANNING & URS</strong></td>
+                </tr>
+                <tr>
+                    <td class="task-no">1</td>
+                    <td>User Requirement Specifications (URS)</td>
+                    <td>1</td>
+                    <td>21 Jul 2025</td>
+                    <td>25 Jul 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">2</td>
+                    <td>Wireframes & UI/UX Design (6 user roles)</td>
+                    <td>2</td>
+                    <td>28 Jul 2025</td>
+                    <td>1 Aug 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr class="milestone">
+                    <td class="task-no">M1</td>
+                    <td><strong>🎯 MILESTONE 1: URS COMPLETION</strong></td>
+                    <td>2</td>
+                    <td>1 Aug 2025</td>
+                    <td>1 Aug 2025</td>
+                    <td><span class="milestone-progress" id="milestone1">0%</span></td>
+                    <td>
+                        <span class="milestone-status" id="milestone1-status">Not Started</span>
+                    </td>
+                    <td class="amount">9,700</td>
+                </tr>
+
+                <!-- PHASE 2: MODUL KEWANGAN -->
+                <tr class="phase-header">
+                    <td colspan="8"><strong>PHASE 2: MODUL KEWANGAN</strong></td>
+                </tr>
+                <tr>
+                    <td class="task-no">3</td>
+                    <td>Database Design & Setup (Multi-level fund structure)</td>
+                    <td>3</td>
+                    <td>4 Aug 2025</td>
+                    <td>8 Aug 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">4</td>
+                    <td>Fund Management System (Tabung Induk, Pecahan, Komponen)</td>
+                    <td>3-4</td>
+                    <td>4 Aug 2025</td>
+                    <td>15 Aug 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">3,000</td>
+                </tr>
+                <tr>
+                    <td class="task-no">5</td>
+                    <td>Financial Reporting & Excel Integration</td>
+                    <td>4</td>
+                    <td>11 Aug 2025</td>
+                    <td>15 Aug 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">6</td>
+                    <td>UAT - Kewangan Module (YDP, NYDP, SU, Bendahari)</td>
+                    <td>4.5</td>
+                    <td>18 Aug 2025</td>
+                    <td>22 Aug 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">0</td>
+                </tr>
+                <tr class="milestone">
+                    <td class="task-no">M2</td>
+                    <td><strong>🎯 MILESTONE 2: KEWANGAN MODULE</strong></td>
+                    <td>4.5</td>
+                    <td>22 Aug 2025</td>
+                    <td>22 Aug 2025</td>
+                    <td><span class="milestone-progress" id="milestone2">0%</span></td>
+                    <td>
+                        <span class="milestone-status" id="milestone2-status">Not Started</span>
+                    </td>
+                    <td class="amount">9,700</td>
+                </tr>
+
+                <!-- PHASE 3: MODUL PROJEK & LOGIN -->
+                <tr class="phase-header">
+                    <td colspan="8"><strong>PHASE 3: MODUL PROJEK & LOGIN</strong></td>
+                </tr>
+                <tr>
+                    <td class="task-no">7</td>
+                    <td>User Authentication System (Role-based access control)</td>
+                    <td>6</td>
+                    <td>25 Aug 2025</td>
+                    <td>29 Aug 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">8</td>
+                    <td>Project Proposal Workflow (Multi-step approval process)</td>
+                    <td>6-8</td>
+                    <td>25 Aug 2025</td>
+                    <td>15 Sep 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">4,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">9</td>
+                    <td>Voting System & Notifications (AJK voting mechanism)</td>
+                    <td>8-9</td>
+                    <td>8 Sep 2025</td>
+                    <td>15 Sep 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">10</td>
+                    <td>UAT - Projek & Login Module (Multi-stakeholder testing)</td>
+                    <td>9.5</td>
+                    <td>15 Sep 2025</td>
+                    <td>19 Sep 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">0</td>
+                </tr>
+                <tr class="milestone">
+                    <td class="task-no">M3</td>
+                    <td><strong>🎯 MILESTONE 3: PROJEK & LOGIN MODULE</strong></td>
+                    <td>9.5</td>
+                    <td>19 Sep 2025</td>
+                    <td>19 Sep 2025</td>
+                    <td><span class="milestone-progress" id="milestone3">0%</span></td>
+                    <td>
+                        <span class="milestone-status" id="milestone3-status">Not Started</span>
+                    </td>
+                    <td class="amount">9,700</td>
+                </tr>
+
+                <!-- PHASE 4: MODUL CRM -->
+                <tr class="phase-header">
+                    <td colspan="8"><strong>PHASE 4: MODUL CRM</strong></td>
+                </tr>
+                <tr>
+                    <td class="task-no">11</td>
+                    <td>Database Design (Parents, Students, Teachers, Strategic Partners)</td>
+                    <td>11</td>
+                    <td>22 Sep 2025</td>
+                    <td>26 Sep 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">12</td>
+                    <td>CRM Interface & Data Management (CRUD operations & search)</td>
+                    <td>11-12</td>
+                    <td>22 Sep 2025</td>
+                    <td>3 Oct 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">3,000</td>
+                </tr>
+                <tr>
+                    <td class="task-no">13</td>
+                    <td>E-Aduan & Documentation System (Digital complaint system)</td>
+                    <td>12-13</td>
+                    <td>29 Sep 2025</td>
+                    <td>6 Oct 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">14</td>
+                    <td>UAT - CRM Module (YDP, NYDP, SU, Bendahari)</td>
+                    <td>13.5</td>
+                    <td>6 Oct 2025</td>
+                    <td>10 Oct 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">0</td>
+                </tr>
+                <tr class="milestone">
+                    <td class="task-no">M4</td>
+                    <td><strong>🎯 MILESTONE 4: CRM MODULE</strong></td>
+                    <td>13.5</td>
+                    <td>10 Oct 2025</td>
+                    <td>10 Oct 2025</td>
+                    <td><span class="milestone-progress" id="milestone4">0%</span></td>
+                    <td>
+                        <span class="milestone-status" id="milestone4-status">Not Started</span>
+                    </td>
+                    <td class="amount">9,700</td>
+                </tr>
+
+                <!-- PHASE 5: MODUL PEMBAYARAN -->
+                <tr class="phase-header">
+                    <td colspan="8"><strong>PHASE 5: MODUL PEMBAYARAN</strong></td>
+                </tr>
+                <tr>
+                    <td class="task-no">15</td>
+                    <td>Payment Management System (Manual payment tracking & verification)</td>
+                    <td>15-16</td>
+                    <td>13 Oct 2025</td>
+                    <td>20 Oct 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">3,000</td>
+                </tr>
+                <tr>
+                    <td class="task-no">16</td>
+                    <td>Receipt Generation & Verification (Automated receipt system)</td>
+                    <td>16</td>
+                    <td>20 Oct 2025</td>
+                    <td>24 Oct 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">17</td>
+                    <td>UAT - Pembayaran Module (YDP, NYDP, SU, Bendahari)</td>
+                    <td>16.5</td>
+                    <td>20 Oct 2025</td>
+                    <td>24 Oct 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">0</td>
+                </tr>
+                <tr class="milestone">
+                    <td class="task-no">M5</td>
+                    <td><strong>🎯 MILESTONE 5: PEMBAYARAN MODULE</strong></td>
+                    <td>16.5</td>
+                    <td>24 Oct 2025</td>
+                    <td>24 Oct 2025</td>
+                    <td><span class="milestone-progress" id="milestone5">0%</span></td>
+                    <td>
+                        <span class="milestone-status" id="milestone5-status">Not Started</span>
+                    </td>
+                    <td class="amount">7,300</td>
+                </tr>
+
+                <!-- PHASE 6: DEPLOYMENT -->
+                <tr class="phase-header">
+                    <td colspan="8"><strong>PHASE 6: DEPLOYMENT & GO-LIVE</strong></td>
+                </tr>
+                <tr>
+                    <td class="task-no">18</td>
+                    <td>System Integration Testing (End-to-end testing)</td>
+                    <td>18</td>
+                    <td>27 Oct 2025</td>
+                    <td>31 Oct 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr>
+                    <td class="task-no">19</td>
+                    <td>Production Deployment & Training (Live deployment & user training)</td>
+                    <td>19</td>
+                    <td>27 Oct 2025</td>
+                    <td>31 Oct 2025</td>
+                    <td><input type="number" class="progress-input" min="0" max="100" value="0" onchange="calculateSummary()"></td>
+                    <td>
+                        <select class="status-select" onchange="calculateSummary()">
+                            <option value="not-started">Not Started</option>
+                            <option value="in-progress">In Progress</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </td>
+                    <td class="amount">1,500</td>
+                </tr>
+                <tr class="milestone">
+                    <td class="task-no">M6</td>
+                    <td><strong>🎯 FINAL MILESTONE: PROJECT COMPLETION</strong></td>
+                    <td>19</td>
+                    <td>31 Oct 2025</td>
+                    <td>31 Oct 2025</td>
+                    <td><span class="milestone-progress" id="milestone6">0%</span></td>
+                    <td>
+                        <span class="milestone-status" id="milestone6-status">Not Started</span>
+                    </td>
+                    <td class="amount">4,850</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="summary">
+            <h3 style="margin-bottom: 15px; color: #374151;">Project Summary</h3>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>Total Tasks</h3>
+                    <div class="value" id="totalTasks">22</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Completed Tasks</h3>
+                    <div class="value" id="completedTasks">0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Overall Progress</h3>
+                    <div class="value" id="overallProgress">0%</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Budget</h3>
+                    <div class="value" id="totalBudget">RM 48,500</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Amount Claimable</h3>
+                    <div class="value" id="claimableAmount">RM 0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateSummary() {
+            const rows = document.querySelectorAll('#projectTable tbody tr');
+            let totalTasks = 0;
+            let completedTasks = 0;
+            let totalAmount = 0;
+            let claimableAmount = 0;
+
+            // Define phase task ranges
+            const phases = {
+                milestone1: [1, 2], // Tasks 1-2
+                milestone2: [3, 6], // Tasks 3-6
+                milestone3: [7, 10], // Tasks 7-10
+                milestone4: [11, 14], // Tasks 11-14
+                milestone5: [15, 17], // Tasks 15-17
+                milestone6: [18, 19]  // Tasks 18-19
+            };
+
+            // Calculate individual task progress
+            const taskProgress = {};
+            
+            rows.forEach(row => {
+                if (!row.classList.contains('phase-header') && !row.classList.contains('milestone')) {
+                    const progressInput = row.querySelector('.progress-input');
+                    const statusSelect = row.querySelector('.status-select');
+                    const amountCell = row.querySelector('.amount');
+                    const taskNoCell = row.querySelector('.task-no');
+                    
+                    if (progressInput && statusSelect && amountCell && taskNoCell) {
+                        totalTasks++;
+                        const taskNo = parseInt(taskNoCell.textContent);
+                        const progress = parseInt(progressInput.value) || 0;
+                        const status = statusSelect.value;
+                        const amount = parseInt(amountCell.textContent.replace(/,/g, '')) || 0;
+                        
+                        taskProgress[taskNo] = progress;
+                        totalAmount += amount;
+                        
+                        if (status === 'completed') {
+                            completedTasks++;
+                            claimableAmount += amount;
+                        }
+                    }
+                }
+            });
+
+            // Calculate milestone progress
+            Object.keys(phases).forEach(milestoneId => {
+                const taskRange = phases[milestoneId];
+                let totalProgress = 0;
+                let taskCount = 0;
+                
+                for (let taskNo = taskRange[0]; taskNo <= taskRange[1]; taskNo++) {
+                    if (taskProgress[taskNo] !== undefined) {
+                        totalProgress += taskProgress[taskNo];
+                        taskCount++;
+                    }
+                }
+                
+                const milestoneProgress = taskCount > 0 ? Math.round(totalProgress / taskCount) : 0;
+                const milestoneElement = document.getElementById(milestoneId);
+                const milestoneStatusElement = document.getElementById(milestoneId + '-status');
+                
+                if (milestoneElement) {
+                    milestoneElement.textContent = milestoneProgress + '%';
+                }
+                
+                if (milestoneStatusElement) {
+                    let status = 'Not Started';
+                    if (milestoneProgress === 100) {
+                        status = 'Completed';
+                        milestoneStatusElement.style.background = '#dcfce7';
+                        milestoneStatusElement.style.color = '#166534';
+                    } else if (milestoneProgress > 0) {
+                        status = 'In Progress';
+                        milestoneStatusElement.style.background = '#fef3c7';
+                        milestoneStatusElement.style.color = '#92400e';
+                    } else {
+                        milestoneStatusElement.style.background = '#f3f4f6';
+                        milestoneStatusElement.style.color = '#374151';
+                    }
+                    milestoneStatusElement.textContent = status;
+                    
+                    // Add to claimable amount if milestone completed
+                    if (milestoneProgress === 100) {
+                        const milestoneRow = milestoneElement.closest('tr');
+                        const milestoneAmountCell = milestoneRow.querySelector('.amount');
+                        if (milestoneAmountCell) {
+                            const milestoneAmount = parseInt(milestoneAmountCell.textContent.replace(/,/g, '')) || 0;
+                            claimableAmount += milestoneAmount;
+                        }
+                    }
+                }
+            });
+
+            const overallProgress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('completedTasks').textContent = completedTasks;
+            document.getElementById('overallProgress').textContent = overallProgress + '%';
+            document.getElementById('totalBudget').textContent = 'RM 48,500';
+            document.getElementById('claimableAmount').textContent = 'RM ' + claimableAmount.toLocaleString();
+        }
+
+        function exportToCSV() {
+            const table = document.getElementById('projectTable');
+            const rows = table.querySelectorAll('tr');
+            let csvContent = '';
+            
+            // Add header
+            csvContent += 'PIBG Digital System - Project Tracker\n';
+            csvContent += 'Generated: ' + new Date().toLocaleDateString() + '\n\n';
+            
+            // Add table headers
+            const headers = ['No', 'Task/Milestone', 'Week', 'Start Date', 'End Date', 'Progress %', 'Status', 'Amount (RM)'];
+            csvContent += headers.join(',') + '\n';
+            
+            // Add data rows
+            rows.forEach((row, index) => {
+                if (index > 0) { // Skip table header row
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length > 0) {
+                        let rowData = [];
+                        
+                        cells.forEach((cell, cellIndex) => {
+                            if (cellIndex === 5) { // Progress column
+                                const input = cell.querySelector('.progress-input');
+                                rowData.push(input ? input.value + '%' : '');
+                            } else if (cellIndex === 6) { // Status column
+                                const select = cell.querySelector('.status-select');
+                                rowData.push(select ? '"' + select.value.replace('-', ' ').toUpperCase() + '"' : '');
+                            } else {
+                                let cellText = cell.textContent.trim();
+                                // Escape commas and quotes in cell content
+                                if (cellText.includes(',') || cellText.includes('"')) {
+                                    cellText = '"' + cellText.replace(/"/g, '""') + '"';
+                                }
+                                rowData.push(cellText);
+                            }
+                        });
+                        
+                        csvContent += rowData.join(',') + '\n';
+                    }
+                }
+            });
+            
+            // Add summary
+            csvContent += '\n';
+            csvContent += 'SUMMARY\n';
+            csvContent += 'Total Tasks,' + document.getElementById('totalTasks').textContent + '\n';
+            csvContent += 'Completed Tasks,' + document.getElementById('completedTasks').textContent + '\n';
+            csvContent += 'Overall Progress,' + document.getElementById('overallProgress').textContent + '\n';
+            csvContent += 'Amount Claimable,' + document.getElementById('claimableAmount').textContent + '\n';
+            
+            // Download CSV
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'PIBG_Project_Tracker_' + new Date().toISOString().split('T')[0] + '.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateSummary();
+        });
+    </script>
+</body>
+</html>
